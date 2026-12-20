@@ -1,0 +1,332 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>칸짓기 · 3D 정리함</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193338;background:#f3f6f6;font:14px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+header,.row,.between,.tools,.step,footer,.tabs,.logo{display:flex;align-items:center;gap:9px}.between,header,footer{justify-content:space-between}
+header{padding:13px 3%;background:white;border-bottom:1px solid #dde6e6}.logo{font-size:22px;font-weight:850;letter-spacing:-.07em}.logo small{font-weight:500;border-left:1px solid #dce3e3;padding-left:14px;margin-left:5px}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;background:white;border:1px solid #d7e1e1;border-radius:9px;min-width:0;padding:8px 12px;font-weight:600}
+button{cursor:pointer;white-space:nowrap}button:hover:not(:disabled),button.active{background:#e4f6f2;color:#006e62;border-color:#159987}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #35bca7}
+#save{background:#006c61;border:none;color:white;padding:11px 20px;display:flex;align-items:center;gap:9px}#save:hover{background:#004a43}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100dvh - 70px)}
+aside{background:white;border-right:1px solid #dde6e6;padding:4px 24px 22px}
+h2{font-size:16px;margin:18px 0 11px}h2 small{float:right;font-weight:500}small,summary,label,p{font-size:13px;color:#577074}p{margin:7px 0 0}label{flex:1;min-width:0}input{display:block;width:100%;font:600 17px Arial;padding:10px;margin-top:5px;color:#193338}
+hr{border:none;border-bottom:1px solid #e3ebeb;margin:20px 0 14px}
+#patterns button{flex:1;font-size:12px;padding:10px 3px 7px}#patterns svg{display:block;margin:0 auto 5px}#patterns{gap:6px}
+.step{gap:0;border-radius:8px;background:#f2f6f6}.step button{background:transparent;border:0;padding:2px 10px;font:19px/1.55 Arial}.step b{min-width:54px;text-align:center;font-size:13px}
+#rows>div{margin:8px 0}#rows{max-height:230px;overflow:auto}#rows small{font-variant-numeric:tabular-nums}
+summary{cursor:pointer;padding:9px 0;font-weight:600}details .row{margin-bottom:8px}#even{font-size:12px;padding:5px 9px}#sizes{max-height:190px;overflow:auto;font-size:13px;line-height:2;font-variant-numeric:tabular-nums}
+section{position:sticky;top:0;height:calc(100dvh - 70px);min-height:520px;display:flex;flex-direction:column;padding:22px 3.5%;background:radial-gradient(#d5dfe0 .85px,transparent 1px) center/21px 21px,#f2f6f6}
+.tabs,.tools{border-radius:11px;padding:4px;gap:2px;background:white;box-shadow:0 2px 8px #1933380d;border:1px solid #dce5e4}
+.tabs button,.tools button{border:0;padding:7px 13px;font-size:13px}.tabs button.active{background:#193c3e;color:white}.tools button{font-size:18px;padding:3px 11px}.tools #home{font-size:13px}
+#view{flex:1;width:100%;min-height:0;touch-action:none;user-select:none;cursor:grab;overflow:hidden}#view:active{cursor:grabbing}#view [data-id]{cursor:move;touch-action:none}
+#hint{text-align:center;font-size:13px;color:#486266;margin:8px auto 16px;background:#f2f6f6ed;padding:4px 10px;border-radius:10px}
+#edit{margin:0 auto;background:white;border-radius:12px;padding:8px 14px;box-shadow:0 4px 20px #19333812;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#edit[hidden]{display:none}#shift{width:145px;accent-color:#007c6d;margin:0;padding:0}#close{border:none;padding:3px 6px}
+footer{background:white;padding:15px 22px;border:1px solid #dce5e4;border-radius:16px;box-shadow:0 6px 18px #19333806;gap:16px}footer b{font-size:17px;display:block;font-variant-numeric:tabular-nums}#msg{color:#aa3427;background:white;text-align:center}#msg:not(:empty){padding:12px}
+@media(max-width:850px){main{display:flex;flex-direction:column}section{order:-1;position:relative;height:52dvh;min-height:395px;padding:12px}aside{padding:0 5% 25px}header{padding:10px 4%}.logo small{display:none}#save{padding:10px 13px}.tabs button,.tools button{padding:5px 9px}footer{padding:9px 14px}footer b{font-size:14px}#hint{font-size:12px;margin:2px auto 6px}#edit{gap:5px;font-size:12px;padding:6px}#shift{width:85px}#edit .step button{padding:1px 6px}#rows{max-height:none}}
+
+header{position:sticky;top:0;z-index:4}section{top:70px}
+#edit{position:absolute;bottom:114px;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;z-index:2}
+section:has(#edit:not([hidden])) #hint{visibility:hidden}
+@media(max-width:850px){section{top:0}#edit{bottom:78px}#hint{margin-top:10px}}
+main{grid-template-columns:376px minmax(0,1fr)}
+aside{padding:5px 24px 26px}
+aside h2{font-weight:750;font-size:17px;letter-spacing:-.055em;margin:18px 0 13px}
+.measurements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.measure{display:block;cursor:text;color:#385256;font-weight:600}
+.caption,.box{display:flex;align-items:center;gap:6px}
+.caption svg{width:18px;height:18px;color:#078175}
+.box{margin-top:6px;background:#f6f9f9;border:1px solid #d8e3e2;border-radius:10px;gap:2px;padding:0 10px;transition:background .15s,border-color .15s}
+.box:hover{border-color:#8bb1aa}
+.box:focus-within{background:white;border-color:#008473;box-shadow:0 0 0 3px #00847318}
+.box input,.box input:focus-visible{margin:0;font:600 19px/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:-.04em;background:none;border:none;outline:none;padding:10px 0;appearance:textfield;-moz-appearance:textfield}
+.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button{appearance:none;margin:0}
+.box span{color:#637c80;font:500 12px "Segoe UI",sans-serif;letter-spacing:0}
+.box:has([aria-invalid=true]){background:#fff7f4;border-color:#c96b4d}
+#allow{font-size:12px;color:#526f71;display:flex;align-items:center;gap:6px;margin-top:10px}
+#allow:before{content:'i';font:600 11px/14px Georgia;border:1px solid #82a29e;border-radius:50%;width:14px;text-align:center;color:#3e716b}
+#patterns{gap:8px}
+#patterns button{position:relative;color:#466265;border-radius:12px;padding:12px 0 8px;font-size:13px}
+#patterns button:hover,#patterns button.active{background:#ebf8f5;border-color:#078778;color:#00675b}
+#patterns button.active{box-shadow:inset 0 0 0 .5px #078778}
+#patterns button.active:after{content:'✓';position:absolute;right:-4px;top:-6px;background:#00796a;color:white;border-radius:50%;font:700 11px/17px Arial;width:17px;border:2px solid white}
+#patterns svg{margin-bottom:7px}
+#patterns rect{fill:#e4ecec;stroke:none}
+#patterns .active rect,#patterns button:hover rect{fill:#56b5a5}
+#patterns rect:first-child{fill:#9eb8b7}
+#patterns .active rect:first-child,#patterns button:hover rect:first-child{fill:#00796a}
+#colHead{padding:16px 0 11px;border-bottom:1px solid #e5eceb}
+aside .step{background:#f4f7f7;border:1px solid #dce6e5;padding:2px;border-radius:11px}
+aside .step b{min-width:52px;font-variant-numeric:tabular-nums}
+aside .step button{width:31px;height:30px;padding:0;line-height:1;border:1px solid #e0e9e7;color:#006c61;background:white;border-radius:8px;box-shadow:0 1px 2px #173b3310}
+aside .step button:disabled{box-shadow:none;background:#edf1f1;border-color:#e3ebeb;opacity:1;color:#829896}
+#rows>div{margin:0;padding:6px 0}
+#rows{max-height:260px;padding:4px 0}
+#rows .row{gap:10px}
+#rows small{font-size:12px;letter-spacing:-.02em}
+#rows b{font-size:13px}
+.mini{width:21px;height:29px;border:1.4px solid #55998f;background:#fff;border-radius:4px;display:grid;padding:2px;gap:1px}
+.mini i{background:#80c7bc;border-radius:1px}
+#rows .between:hover .mini i{background:#168c80}
+#shortcuts{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+#shortcuts details{flex:1;min-width:0}
+#shortcuts summary,#even{font-weight:600;font-size:12px;color:#006e63;padding:7px 0}
+#even{border:none;padding:7px 6px}
+#layout{font:600 16px "Segoe UI";letter-spacing:3px;background:#f5f9f8;padding:8px 12px}
+#advanced .box input{font-size:16px}
+aside summary{color:#345659}
+aside hr{margin:17px 0 10px}
+#problem:not(:empty){color:#a33822;background:#fff2ec;padding:8px 10px;border-radius:9px;margin:8px 0;font-size:13px}
+@media(max-width:850px){aside{padding:1px max(4%,calc((100% - 480px)/2)) 28px}#rows{max-height:none}aside .step button{width:36px;height:34px}}
+@media(max-width:380px){.box{padding:0 6px}.box input{font-size:16px}.box span{font-size:11px}.measurements{gap:5px}#rows .row{gap:6px}}
+</style>
+<header><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="#00776a"><rect width="14" height="32" rx="4"/><rect x="17" width="15" height="12" rx="4" fill="#53bfac"/><rect x="17" y="15" width="15" height="17" rx="4"/></svg>칸짓기 <small>3D 서랍 정리함</small></div>
+<div class="row"><button id="undo" disabled>↶ 되돌리기</button><button id="save"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 1V13M5 8l5 5 5-5M2 13v5h16v-5"/></svg>STL 저장</button></div></header>
+<main><aside>
+<h2>서랍 안쪽 크기</h2>
+<div class="measurements"><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v10M18 5v10M2 10h16M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg>가로</span><span class="box"><input id="w" type="number" inputmode="decimal" step="1" min="1" max="2000" value="200" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v5h5M12 3h5v5M3 17 17 3"/></svg>세로</span><span class="box"><input id="d" type="number" inputmode="decimal" step="1" min="1" max="2000" value="160" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10M5 18h10M10 2v16M7 5l3-3 3 3M7 15l3 3 3-3"/></svg>높이</span><span class="box"><input id="h" type="number" inputmode="decimal" step="1" min="1" max="2000" value="45" required><span>mm</span></span></label></div>
+<p id="allow"></p><div id="problem" role="alert"></div><hr>
+<h2>칸 배치</h2><div class="row" id="patterns"></div>
+<div class="between" id="colHead"><b>열 개수</b><div class="step"><button id="less" aria-label="열 빼기">−</button><b id="cols"></b><button id="more" aria-label="열 추가">+</button></div></div>
+<div id="rows"></div>
+<div id="shortcuts"><details><summary>숫자로 배치 입력</summary><label>왼쪽부터 열별 칸 수<input id="layout" placeholder="예) 1 3 2" value="1 3 2"></label></details><button id="even">간격 균등하게</button></div><hr>
+<details id="advanced"><summary>벽 두께와 여유 간격</summary>
+<div class="row"><label class="measure"><span class="caption">벽·칸막이</span><span class="box"><input id="wall" type="number" inputmode="decimal" step="0.1" min="0.4" max="2000" value="1.6" required><span>mm</span></span></label><label class="measure"><span class="caption">바닥</span><span class="box"><input id="base" type="number" inputmode="decimal" step="0.1" min="0.4" max="2000" value="2" required><span>mm</span></span></label></div>
+<div class="row"><label class="measure"><span class="caption">한쪽 여유</span><span class="box"><input id="gap" type="number" inputmode="decimal" step="0.1" min="0" max="2000" value="1" required><span>mm</span></span></label><label class="measure"><span class="caption">위 여유</span><span class="box"><input id="topgap" type="number" inputmode="decimal" step="0.1" min="0" max="2000" value="2" required><span>mm</span></span></label></div></details>
+<details open><summary>칸별 수납 크기 (mm)</summary><small>가로 × 세로 × 깊이 · 앞쪽부터 표시</small><div id="sizes"></div></details>
+</aside><section>
+<div class="between"><div class="tabs"><button id="iso" class="active">3D 보기</button><button id="plan">위에서 보기</button></div>
+<div class="tools"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">+</button><button id="home">시점 초기화</button></div></div>
+<svg id="view" aria-label="정리함 3D 편집기"></svg>
+<div id="edit" hidden><b id="which"></b><div class="step"><button id="prev" aria-label="1mm 줄이기">−</button><b id="value"></b><button id="next" aria-label="1mm 늘리기">+</button></div><input type="range" id="shift" step="0.1" aria-label="칸 크기"><button id="close" aria-label="선택 해제">✕</button></div>
+<div id="hint"></div>
+<footer><div><small>정리함 외경 (mm)</small><b id="outer"></b></div><div><small>수납 공간</small><b id="count"></b></div></footer><div id="msg" role="alert"></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>+x.toFixed(2)
+let flat=false,model,ratios={},selected='',zoom=1,angle=.48,tilt=.79,drag=null,pan=[0,0],handles=[],scale=1
+const stack=[],view=$('view'),fields=[...document.querySelectorAll('aside input')]
+function state(){return JSON.stringify([fields.map(x=>x.value),ratios])}
+function remember(s=state()){if(stack.at(-1)!==s)stack.push(s);if(stack.length>60)stack.shift();$('undo').disabled=false}
+$('undo').onclick=()=>{let [vals,r]=JSON.parse(stack.pop());fields.forEach((x,i)=>x.value=vals[i]);ratios=r;selected='';$('undo').disabled=!stack.length;update()}
+function layout(a){
+ remember();ratios={};$('layout').value=a.join(' ');selected='';update()
+}
+for(const [name,a] of [['통칸',[1]],['균등',[2,2]],['긴 칸',[1,3]],['혼합',[1,3,2]]]){
+ let b=document.createElement('button');b.dataset.val=a.join(' ')
+ b.innerHTML='<svg width="42" height="32" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="1.5">'+a.map((n,i)=>Array.from({length:n},(_,j)=>`<rect x="${1+i*42/a.length}" y="${1+j*32/n}" rx="2" width="${42/a.length-2}" height="${32/n-2}"/>`).join('')).join('')+'</svg>'+name
+ b.onclick=()=>{layout(a)};$('patterns').append(b)
+}
+function make(){
+ const [w,d,h,t,b,g,u]=['w','d','h','wall','base','gap','topgap'].map(k=>$(k).valueAsNumber)
+ const a=$('layout').value.trim().split(/[ ,，]+/).map(Number)
+ if(a.length>10||a.some(n=>!Number.isInteger(n)||n<1||n>10))throw '각 열에 1~10칸씩, 최대 10열까지 입력하세요.'
+ if(![w,d,h,t,b,g,u].every(x=>Number.isFinite(x)&&x>=0&&x<=2000)||Math.min(t,b)<0.4)throw '치수는 0~2000 mm, 벽과 바닥은 0.4 mm 이상으로 입력하세요.'
+ const W=w-2*g,D=d-2*g,H=h-u,L=(W-(a.length+1)*t)/a.length,holes=[]
+ if(Math.min(L,H-b)<1)throw '가로 또는 높이가 부족합니다. 열 수나 두께, 여유를 줄여 보세요.'
+ const weights=typeof ratios==='undefined'?{}:ratios
+ const dividers=[],widths=[],lengths=[]
+ function parts(id,n,total){
+ if(total<n)throw '칸이 너무 작습니다. 칸 수나 두께를 줄이세요.'
+ let r=weights[id]
+ return Array.from({length:n},(_,i)=>1+(total-n)*(r?.length===n?r[i]:1/n))
+ }
+ let x=t
+ widths.push(...parts('x',a.length,L*a.length))
+ a.forEach((n,i)=>{
+ const len=parts('y'+i,n,D-(n+1)*t),X=x+widths[i]
+ lengths.push(len)
+ if(i)dividers.push({id:'x:'+i,key:'x',i,arr:widths,line:[x-t/2,t,x-t/2,D-t],name:i+'열 폭'})
+ let y=t
+ len.forEach((size,j)=>{
+ if(j)dividers.push({id:'y'+i+':'+j,key:'y'+i,i:j,arr:len,line:[x,y-t/2,X,y-t/2],name:(i+1)+'열 '+j+'칸 세로'})
+ holes.push([x,y,X,y+size]);y+=size+t
+ })
+ x=X+t
+ })
+ return {W,D,H,t,b,a,holes,L,widths,lengths,dividers}
+}
+
+function draw(){
+ if(!model)return
+ const {W,D,H,b,holes,dividers}=model
+ const width=view.clientWidth,height=view.clientHeight
+ if(!width||!height)return
+ const co=flat?1:Math.cos(angle),si=flat?0:Math.sin(angle),r=flat?1:Math.sin(tilt),z=flat?0:Math.cos(tilt)
+ const k=scale=zoom*Math.min(width*.83/(W*Math.abs(co)+D*Math.abs(si)),height*.81/(r*(D*Math.abs(co)+W*Math.abs(si))+H*z))
+ const P=(x,y,h)=>[width/2+pan[0]+k*((x-W/2)*co+(y-D/2)*si),height/2+pan[1]+k*(r*((x-W/2)*si-(y-D/2)*co)-z*(h-H/2))]
+ const rect=(x,y,X,Y,h)=>[P(x,y,h),P(X,y,h),P(X,Y,h),P(x,Y,h)]
+ let out='<defs><filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#184d44" flood-opacity=".19"/></filter><linearGradient id="floor" x2=".2" y2="1"><stop stop-color="#7abeb2"/><stop offset="1" stop-color="#bae4da"/></linearGradient></defs>'
+ function poly(p,c,stroke='none'){out+='<polygon points="'+p.join(' ')+'" fill="'+c+'" stroke="'+stroke+'" stroke-width=".65" stroke-linejoin="round"/>'}
+ function sides(top,bot,inside){
+ for(let j=0;j<4;j++){
+ let light=[co,si,-co,-si][j]*(inside?-1:1)
+ if(light<=0)continue
+ let n=(j+1)%4
+ let c=inside?['#367e78','#49988b','#529e90','#327970'][j]:['#54a999','#338379','#62af9f','#478f83'][j]
+ poly([top[j],top[n],bot[n],bot[j]],c,c)
+ }}
+ const roof=rect(0,0,W,D,H),bottom=rect(0,0,W,D,0)
+ out+='<g filter="url(#shadow)">';poly(bottom,'#388e80');sides(roof,bottom,false);poly(roof,'#e2fff5','#7ab8ae')
+ holes.forEach(([x,y,X,Y],i)=>{
+ let top=rect(x,y,X,Y,H),bot=rect(x,y,X,Y,b)
+ out+='<clipPath id="c'+i+'"><polygon points="'+top.join(' ')+'"/></clipPath><g clip-path="url(#c'+i+')">'
+ poly(top,'url(#floor)');sides(top,bot,true)
+ out+='</g>';poly(top,'none','#4c9b8c')
+ if(flat&&k*(X-x)>49&&k*(Y-y)>27){
+ let [cx,cy]=P((X+x)/2,(Y+y)/2,b)
+ const A=fmt(X-x),B=fmt(Y-y),full=A+' × '+B
+ let lines=k*(X-x)>full.length*7+32?[full]:k*(Y-y)>42?[A,'× '+B]:[]
+ lines.forEach((line,n)=>{out+='<text x="'+cx+'" y="'+(cy+4+(n-(lines.length-1)/2)*13)+'" text-anchor="middle" fill="#16473e" font-size="'+(k*(X-x)<82?10:12)+'" font-weight="600">'+line+'</text>'})
+ }
+ })
+ out+='</g>'
+ handles=dividers.map(d=>{
+ const [x,y,X,Y]=d.line,p=P(x,y,H),q=P(X,Y,H),axis=d.key==='x'?[co,r*si]:[si,-r*co]
+ return {...d,p,q,axis,c:P((x+X)/2,(y+Y)/2,H)}
+ })
+ for(let d of handles){
+ out+='<line data-id="'+d.id+'" x1="'+d.p[0]+'" y1="'+d.p[1]+'" x2="'+d.q[0]+'" y2="'+d.q[1]+'" stroke="'+(d.id===selected?'#ff853e':'transparent')+'" stroke-width="'+(d.id===selected?4:10)+'"/>'
+ }
+ for(let d of handles){
+ const [x,y]=d.c,rot=Math.atan2(d.axis[1],d.axis[0])*180/Math.PI
+ let R=width<480?10:12
+ if(handles.length>18&&d.id!==selected)R=6
+ out+='<g data-id="'+d.id+'" transform="translate('+x+' '+y+') rotate('+rot+')"><title>'+d.name+' 조절</title><circle r="'+(R+4)+'" fill="transparent"/><circle r="'+R+'" fill="'+(d.id===selected?'#c74d0a':'#12564f')+'" stroke="white" stroke-width="2"/><path d="M-2 -3l-3 3 3 3M2 -3l3 3 -3 3" fill="none" stroke="white" stroke-width="1.6" transform="scale('+R/12+')"/></g>'
+ }
+ if(flat)out+='<text x="'+(width/2)+'" y="'+(height-5)+'" text-anchor="middle" fill="#507069" font-size="12">앞쪽</text>'
+ view.innerHTML=out
+}
+function active(){return model?.dividers.find(d=>d.id===selected)}
+function update(){
+ $('problem').textContent=''
+ for(const el of fields){
+ const invalid=el.type==='number'&&(!Number.isFinite(el.valueAsNumber)||el.valueAsNumber<Number(el.min)||el.valueAsNumber>2000)
+ el.setAttribute('aria-invalid',String(invalid))
+ if(invalid&&!$('problem').textContent)$('problem').textContent=el.closest('label').querySelector('.caption').textContent+' 값을 '+el.min+'~2000 mm 사이로 입력하세요.'
+ }
+ $('save').disabled=true;model=null
+ for(let id of ['msg','view','outer','sizes','count','rows','cols','allow'])$(id).innerHTML=''
+ $('edit').hidden=true
+ try{
+ if($('problem').textContent)throw '입력한 치수를 확인해 주세요.'
+ model=make()
+ let {W,D,H,b,a,widths,lengths}=model
+ $('allow').textContent='한쪽에 '+$('gap').value+' mm씩, 위에 '+$('topgap').value+' mm 여유를 둡니다.'
+ $('count').textContent=a.length+'열 · '+a.reduce((x,y)=>x+y)+'칸'
+ $('outer').textContent=[W,D,H].map(fmt).join(' × ')
+ $('cols').textContent=a.length+'열'
+ $('less').disabled=a.length===1;$('more').disabled=a.length===10
+ $('rows').innerHTML=a.map((n,i)=>`<div class="between"><div class="row"><span class="mini" aria-hidden="true" style="grid-template-rows:${[...lengths[i]].reverse().map(x=>x+'fr').join(' ')}">${'<i></i>'.repeat(n)}</span><b>${i+1}열</b><small>폭 ${fmt(widths[i])} mm</small></div><div class="step"><button aria-label="${i+1}열 칸 빼기" data-i="${i}" data-step="-1" ${n===1?'disabled':''}>−</button><b>${n}칸</b><button aria-label="${i+1}열 칸 추가" data-i="${i}" data-step="1" ${n===10?'disabled':''}>+</button></div></div>`).join('')
+ $('sizes').innerHTML=lengths.map((arr,i)=>{
+ let same=arr.every(v=>fmt(v)===fmt(arr[0]))
+ return (same?[arr[0]]:arr).map((v,j)=>`<div class="between"><span>${i+1}열 ${same?'('+arr.length+'칸)':(j+1)+'번째'}</span><b>${[widths[i],v,H-b].map(fmt).join(' × ')}</b></div>`).join('')
+ }).join('')
+ const d=active()
+ if(d){
+ $('edit').hidden=false;$('which').textContent=d.name
+ $('shift').min=1;$('shift').max=d.arr[d.i-1]+d.arr[d.i]-1;$('shift').value=d.arr[d.i-1]
+ $('value').textContent=fmt(d.arr[d.i-1])+' mm'
+ }
+ draw()
+ $('save').disabled=false
+ }catch(err){$('msg').textContent=String(err);if(!$('problem').textContent)$('problem').textContent=String(err)}
+ $('hint').textContent=(handles.length&&model?'손잡이로 칸 조절   ·   ':'')+(flat?'드래그로 이동':'드래그로 회전')+'   ·   휠로 확대'
+ for(let el of $('patterns').children)el.setAttribute('aria-pressed',String(el.classList.toggle('active',el.dataset.val===model?.a.join(' ')&&!Object.keys(ratios).length)))
+}
+function stl({W,D,H,b,holes}){
+ const lines=['solid tray']
+ function face(axis,pos,lo,hi,l,h,sign){
+ let u=(axis+1)%3,v=(axis+2)%3,N=[0,0,0];N[axis]=sign
+ function point(x,y){let p=[];p[axis]=pos;p[u]=x;p[v]=y;return 'vertex '+p.join(' ')}
+ let points=[point(lo,l),point(hi,l),point(hi,h),point(lo,h)]
+ if(sign<0)points.reverse()
+ for(let i of [1,2])lines.push('facet normal '+N.join(' '),'outer loop',points[0],points[i],points[i+1],'endloop','endfacet')
+ }
+ const coords=(size,i)=>[...new Set([0,size,...holes.flatMap(p=>[p[i],p[i+2]])].map(x=>+x.toFixed(7)))].sort((x,y)=>x-y)
+ const X=coords(W,0),Y=coords(D,1)
+ const solid=(i,j)=>{
+ if(i<0||j<0||i>=X.length-1||j>=Y.length-1)return false
+ let x=(X[i]+X[i+1])/2,y=(Y[j]+Y[j+1])/2
+ return !holes.some(([l,m,r,n])=>x>l&&x<r&&y>m&&y<n)
+ }
+ for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){
+ const x=X[i],u=X[i+1],y=Y[j],v=Y[j+1],wall=solid(i,j)
+ face(2,0,x,u,y,v,-1);face(2,wall?H:b,x,u,y,v,1)
+ for(let dir of [-1,1]){
+ let p=dir<0?x:u,q=dir<0?y:v
+ if(p===0||p===X.at(-1))face(0,p,y,v,0,b,dir)
+ if(q===0||q===Y.at(-1))face(1,q,0,b,x,u,dir)
+ if(wall&&!solid(i+dir,j))face(0,p,y,v,b,H,dir)
+ if(wall&&!solid(i,j+dir))face(1,q,b,H,x,u,dir)
+ }
+ }
+ lines.push('endsolid tray');return lines.join('\n')
+}
+$('save').onclick=()=>{
+ if(!model)return
+ let link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([stl(model)],{type:'model/stl'}))
+ link.download='tray-'+[model.W,model.D,model.H].map(fmt).join('x')+'mm-'+model.a.join('-')+'.stl'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function resizePart(v){
+ const d=active();if(!d)return
+ const a=[...d.arr],i=d.i,total=a[i-1]+a[i]
+ a[i-1]=Math.min(total-1,Math.max(1,v));a[i]=total-a[i-1]
+ const sum=a.reduce((x,y)=>x+y-1,0)
+ if(sum<=1e-7)return
+ ratios[d.key]=a.map(n=>Math.max(0,n-1)/sum);update()
+}
+$('rows').onclick=e=>{
+ const el=e.target.closest('[data-step]');if(!el||!model)return
+ let a=[...model.a],i=+el.dataset.i;a[i]+=+el.dataset.step
+ remember();delete ratios['y'+i];$('layout').value=a.join(' ');selected='';update()
+}
+$('less').onclick=()=>model&&layout(model.a.slice(0,-1))
+$('more').onclick=()=>model&&layout([...model.a,1])
+$('even').onclick=()=>model&&layout(model.a)
+$('close').onclick=()=>{selected='';update()}
+$('prev').onclick=()=>{remember();resizePart(+active().arr[active().i-1]-1)}
+$('next').onclick=()=>{remember();resizePart(+active().arr[active().i-1]+1)}
+$('shift').onpointerdown=()=>remember()
+$('shift').onkeydown=()=>remember()
+$('shift').oninput=e=>resizePart(+e.target.value)
+function reset(){angle=.48;tilt=.79;zoom=1;pan=[0,0];draw()}
+$('home').onclick=reset
+for(let id of ['plan','iso'])$(id).onclick=()=>{
+ flat=id==='plan';$('plan').classList.toggle('active',flat);$('iso').classList.toggle('active',!flat);reset();update()
+}
+function magnify(f){let old=zoom;zoom=Math.min(6,Math.max(.55,zoom*f));pan=pan.map(x=>x*zoom/old);draw()}
+$('minus').onclick=()=>magnify(1/1.2);$('plus').onclick=()=>magnify(1.2)
+view.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0012))},{passive:false})
+view.onpointerdown=e=>{
+ if(drag||!model)return
+ const id=e.target.closest('[data-id]')?.dataset.id
+ view.setPointerCapture(e.pointerId)
+ const d=handles.find(h=>h.id===id)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle,tilt,pan,d,k:scale,start:d?.arr[d.i-1],move:flat||e.shiftKey||e.button===1}
+ if(d){selected=d.id;update()}
+}
+view.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(!drag.moved&&Math.hypot(dx,dy)<2)return
+ if(drag.d){
+ if(!drag.moved)remember()
+ const [u,v]=drag.d.axis
+ resizePart(Math.round((drag.start+(dx*u+dy*v)/(drag.k*(u*u+v*v)))*10)/10)
+ }else if(drag.move){pan=[drag.pan[0]+dx,drag.pan[1]+dy];draw()}
+ else{angle=drag.angle+dx*.009;tilt=Math.max(.19,Math.min(1.55,drag.tilt-dy*.008));draw()}
+ drag.moved=true
+}
+view.onlostpointercapture=e=>{if(drag?.id===e.pointerId){if(!drag.d&&!drag.moved){selected='';update()}drag=null}}
+let before
+for(let el of fields){
+ el.onfocus=()=>before=state()
+ el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})
+ el.oninput=()=>{if(before){remember(before);before=null}if(el.id==='layout'){ratios={};selected=''}update()}
+}
+new ResizeObserver(draw).observe(view)
+update()
+</script></html>
+
