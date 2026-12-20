@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>칸짓기 · 3D 정리함</title>
+<title>서랍쏙 · 3D 정리함</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#193338;background:#f3f6f6;font:14px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
 header,.row,.between,.tools,.step,footer,.tabs,.logo{display:flex;align-items:center;gap:9px}.between,header,footer{justify-content:space-between}
@@ -78,14 +78,55 @@ aside hr{margin:17px 0 10px}
 #problem:not(:empty){color:#a33822;background:#fff2ec;padding:8px 10px;border-radius:9px;margin:8px 0;font-size:13px}
 @media(max-width:850px){aside{padding:1px max(4%,calc((100% - 480px)/2)) 28px}#rows{max-height:none}aside .step button{width:36px;height:34px}}
 @media(max-width:380px){.box{padding:0 6px}.box input{font-size:16px}.box span{font-size:11px}.measurements{gap:5px}#rows .row{gap:6px}}
+
+[hidden]{display:none!important}
+.printer{color:#006b60;background:#ebf7f4;padding:3px 9px;border-radius:8px}
+#modes{display:flex;background:#edf2f2;padding:4px;gap:3px;border-radius:12px}
+#modes button{flex:1;background:transparent;color:#526c70;border:0;padding:9px 2px;font-size:13px}
+#modes button.active{color:white;background:#135b54}
+#spec{padding:11px 0;color:#486365;font-size:12px}
+#printer{margin-bottom:6px}#printer p,#reason{font-size:12px}
+#splitControls .between{margin:7px 0}
+#splitControls .step b{min-width:34px}#splitControls .row{gap:5px}
+#equalGrid,#list,#single,#boundary{font-size:12px;padding:6px 10px;color:#08695f}
+#parts{display:flex;flex-wrap:wrap;gap:5px;max-height:118px;overflow:auto;padding:2px}
+#parts button{padding:6px 11px;display:flex;align-items:center;gap:6px;font:600 14px Arial}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c)}
+#current{margin-top:9px;font-size:13px}#single{background:#e7f7f3}
+#notice:not(:empty),#msg:not(:empty){color:#aa391e;background:#fff3ed;font-size:13px;padding:8px;border-radius:8px;margin-top:6px}
+#spreadBox{display:flex;align-items:center;justify-content:center;gap:10px}
+#spreadBox label{flex:none;font-weight:600;display:flex;align-items:center;gap:9px}#spread{width:140px;accent-color:#00796a;padding:0;margin:0}
+#boundary.active{background:#175952;color:white}
+#hint{margin:5px auto 10px;font-size:12px}
+#edit{position:static;transform:none;margin:6px auto}section:has(#edit:not([hidden])) #hint{display:none}
+dialog{width:min(92vw,510px);border:0;border-radius:16px;padding:22px;color:#193338;max-height:82dvh}dialog::backdrop{background:#11353166}
+dialog h2{margin:0}#files>div{padding:9px 0;border-bottom:1px solid #dde6e6}
+#files button{font-size:12px;padding:7px 10px}#files{font-size:13px}#files .dot{margin-right:5px}
+#files .bad,#parts .bad{color:#b43716;border-color:#d85436}
+#bundle{width:100%;background:#006c61;color:white;margin-top:15px}
+#save{font-size:14px}#view [data-part]{cursor:pointer}
+@media(max-width:850px){section{height:56dvh;min-height:430px}#spread{width:100px}#edit{padding:5px 7px}#hint{font-size:11px}#save{padding:9px 11px}#splitControls .step button{width:29px}#files{font-size:12px}dialog{padding:14px}#msg:not(:empty){font-size:12px}#spreadBox{gap:6px}#boundary{padding:5px 7px}}
+select{font:600 13px "Segoe UI",sans-serif;padding:8px 12px;border-radius:9px;border:1px solid #bcd3ce;color:#135b54;background:#eff9f6}#view [data-part]{cursor:grab}#view:active [data-part]{cursor:grabbing}#view [data-id]{cursor:move}#view{touch-action:none}
 </style>
-<header><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="#00776a"><rect width="14" height="32" rx="4"/><rect x="17" width="15" height="12" rx="4" fill="#53bfac"/><rect x="17" y="15" width="15" height="17" rx="4"/></svg>칸짓기 <small>3D 서랍 정리함</small></div>
-<div class="row"><button id="undo" disabled>↶ 되돌리기</button><button id="save"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 1V13M5 8l5 5 5-5M2 13v5h16v-5"/></svg>STL 저장</button></div></header>
+<header><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="#00776a"><rect width="14" height="32" rx="4"/><rect x="17" width="15" height="12" rx="4" fill="#53bfac"/><rect x="17" y="15" width="15" height="17" rx="4"/></svg>서랍쏙 <small>3D 서랍 정리함</small></div>
+<div class="row"><button id="undo" disabled>↶ 되돌리기</button><button id="save"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 1V13M5 8l5 5 5-5M2 13v5h16v-5"/></svg><span id="saveText">전체 ZIP</span></button></div></header>
 <main><aside>
 <h2>서랍 안쪽 크기</h2>
-<div class="measurements"><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v10M18 5v10M2 10h16M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg>가로</span><span class="box"><input id="w" type="number" inputmode="decimal" step="1" min="1" max="2000" value="200" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v5h5M12 3h5v5M3 17 17 3"/></svg>세로</span><span class="box"><input id="d" type="number" inputmode="decimal" step="1" min="1" max="2000" value="160" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10M5 18h10M10 2v16M7 5l3-3 3 3M7 15l3 3 3-3"/></svg>높이</span><span class="box"><input id="h" type="number" inputmode="decimal" step="1" min="1" max="2000" value="45" required><span>mm</span></span></label></div>
+<div class="measurements"><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v10M18 5v10M2 10h16M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg>가로</span><span class="box"><input id="w" type="number" inputmode="decimal" step="1" min="1" max="2000" value="320" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v5h5M12 3h5v5M3 17 17 3"/></svg>세로</span><span class="box"><input id="d" type="number" inputmode="decimal" step="1" min="1" max="2000" value="400" required><span>mm</span></span></label><label class="measure"><span class="caption"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10M5 18h10M10 2v16M7 5l3-3 3 3M7 15l3 3 3-3"/></svg>높이</span><span class="box"><input id="h" type="number" inputmode="decimal" step="1" min="1" max="2000" value="45" required><span>mm</span></span></label></div>
 <p id="allow"></p><div id="problem" role="alert"></div><hr>
-<h2>칸 배치</h2><div class="row" id="patterns"></div>
+<div class="between"><h2>프린터</h2><select id="machine" aria-label="프린터 모델"><option value="P1S">Bambu Lab P1S</option><option value="A1 mini">Bambu Lab A1 mini</option><option value="A1">Bambu Lab A1</option><option value="P1P">Bambu Lab P1P</option><option value="X1 Carbon">Bambu Lab X1 Carbon</option><option value="custom">직접 입력</option></select></div>
+<div class="measurements"><label class="measure"><span class="caption">출력 가로</span><span class="box"><input id="mx" type="number" inputmode="decimal" step="0.1" min="1" max="2000" value="256"><span>mm</span></span></label><label class="measure"><span class="caption">출력 세로</span><span class="box"><input id="my" type="number" inputmode="decimal" step="0.1" min="1" max="2000" value="256"><span>mm</span></span></label><label class="measure"><span class="caption">출력 높이</span><span class="box"><input id="mz" type="number" inputmode="decimal" step="0.1" min="1" max="2000" value="256"><span>mm</span></span></label></div>
+<details id="printer"><summary id="spec">분할 기준</summary>
+<div class="row"><label class="measure"><span class="caption">베드 한쪽 여유</span><span class="box"><input id="margin" type="number" inputmode="decimal" step="0.1" min="0" max="2000" value="8"><span>mm</span></span></label><label class="measure"><span class="caption">모듈 사이 간격</span><span class="box"><input id="seam" type="number" inputmode="decimal" step="0.1" min="0" max="2000" value="0.6"><span>mm</span></span></label></div>
+<p>베드의 네 가장자리에 여유를 둡니다. 출력 전 슬라이서에서 제외 구역과 브림을 확인하세요.</p></details>
+<h2 style="margin-top:8px">출력 방식</h2><div id="modes"><button data-mode="auto">자동 분할</button><button data-mode="each">칸별 출력</button><button data-mode="one">일체형</button></div>
+<div id="splitControls"><div class="between"><b>분할 수</b><button id="equalGrid">자동 맞춤</button></div>
+<div class="between"><div class="row"><small>가로</small><div class="step"><button data-axis="0" data-inc="-1" aria-label="가로 모듈 줄이기">−</button><b id="n0"></b><button data-axis="0" data-inc="1" aria-label="가로 모듈 추가">+</button></div></div><div class="row"><small>세로</small><div class="step"><button data-axis="1" data-inc="-1" aria-label="세로 모듈 줄이기">−</button><b id="n1"></b><button data-axis="1" data-inc="1" aria-label="세로 모듈 추가">+</button></div></div></div></div>
+<p id="reason"></p><div id="notice"></div>
+<div class="between"><h2 id="partTitle">출력 목록</h2><button id="list">STL 목록</button></div>
+<div id="parts"></div>
+<div class="between" id="current"><b id="partSize"></b><button id="single">STL 저장</button></div>
+<hr><h2 id="inside">칸 배치</h2><div class="row" id="patterns"></div>
 <div class="between" id="colHead"><b>열 개수</b><div class="step"><button id="less" aria-label="열 빼기">−</button><b id="cols"></b><button id="more" aria-label="열 추가">+</button></div></div>
 <div id="rows"></div>
 <div id="shortcuts"><details><summary>숫자로 배치 입력</summary><label>왼쪽부터 열별 칸 수<input id="layout" placeholder="예) 1 3 2" value="1 3 2"></label></details><button id="even">간격 균등하게</button></div><hr>
@@ -98,18 +139,55 @@ aside hr{margin:17px 0 10px}
 <div class="tools"><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">+</button><button id="home">시점 초기화</button></div></div>
 <svg id="view" aria-label="정리함 3D 편집기"></svg>
 <div id="edit" hidden><b id="which"></b><div class="step"><button id="prev" aria-label="1mm 줄이기">−</button><b id="value"></b><button id="next" aria-label="1mm 늘리기">+</button></div><input type="range" id="shift" step="0.1" aria-label="칸 크기"><button id="close" aria-label="선택 해제">✕</button></div>
-<div id="hint"></div>
-<footer><div><small>정리함 외경 (mm)</small><b id="outer"></b></div><div><small>수납 공간</small><b id="count"></b></div></footer><div id="msg" role="alert"></div>
-</section></main>
+<div id="spreadBox"><label>분해 보기<input type="range" id="spread" min="0" max="100" value="28"></label><button id="boundary">모듈 경계 조절</button></div><div id="hint"></div>
+<footer><div><small>정리함 외경 (mm)</small><b id="outer"></b></div><div><small>모듈 · 수납칸</small><b id="count"></b></div></footer><div id="msg" role="alert"></div>
+</section></main><dialog id="printList"><div class="between"><h2>모듈별 STL</h2><button id="dismiss">닫기</button></div><p>가로 × 세로 × 높이 (mm) · 서랍 앞쪽 왼쪽부터 순서대로 표시합니다.</p><div id="files"></div><p>출력 전 Bambu Studio에서 실제 출력 영역과 첫 층을 확인하세요.</p><button id="bundle">전체 ZIP 저장</button></dialog>
 <script>
 const $=id=>document.getElementById(id),fmt=x=>+x.toFixed(2)
 let flat=false,model,ratios={},selected='',zoom=1,angle=.48,tilt=.79,drag=null,pan=[0,0],handles=[],scale=1
-const stack=[],view=$('view'),fields=[...document.querySelectorAll('aside input')]
-function state(){return JSON.stringify([fields.map(x=>x.value),ratios])}
-function remember(s=state()){if(stack.at(-1)!==s)stack.push(s);if(stack.length>60)stack.shift();$('undo').disabled=false}
-$('undo').onclick=()=>{let [vals,r]=JSON.parse(stack.pop());fields.forEach((x,i)=>x.value=vals[i]);ratios=r;selected='';$('undo').disabled=!stack.length;update()}
+const stack=[],view=$('view'),fields=[...document.querySelectorAll('aside input,aside select')]
+const num=id=>$(id).valueAsNumber
+let mode='auto',index=0,plans={},grid={},boundary=false,scene=null
+const defaults=['1','2 2','1 2','1 3']
+function record(){
+ plans[index]={layout:$('layout').value,ratios}
+}
+function pick(i){
+ index=i;selected=''
+ const p=plans[i]||{layout:'1',ratios:{}}
+ $('layout').value=p.layout;ratios=p.ratios
+}
+function state(){record();return JSON.stringify([fields.map(x=>x.value),plans,grid,mode,index,boundary,modeCache])}
+function remember(s=state()){if(stack.at(-1)!==s)stack.push(s);if(stack.length>50)stack.shift();$('undo').disabled=false}
+$('undo').onclick=()=>{
+ let vals;[vals,plans,grid,mode,index,boundary,modeCache]=JSON.parse(stack.pop())
+ fields.forEach((x,i)=>x.value=vals[i]);pick(index);$('undo').disabled=!stack.length;update()
+}
+let priorMachine='P1S'
+const presets={'P1S':256,'P1P':256,'X1 Carbon':256,'A1':256,'A1 mini':180}
+function applyPrinter(name,dims){
+ priorMachine=name;$('machine').value=name
+ ;['mx','my','mz'].forEach((id,i)=>$(id).value=presets[name]||dims[i])
+}
+try{
+ let pref=JSON.parse(localStorage.getItem('kan-printer'))
+ if(pref&&(pref.name in presets||pref.name==='custom')&&pref.dims.every(v=>v>0&&v<=2000)){
+ applyPrinter(pref.name,pref.dims)
+ if(pref.margin>=0&&pref.margin<Math.min(...pref.dims.slice(0,2))/2)$('margin').value=pref.margin
+ }
+}catch{}
+function storePrinter(){
+ const dims=['mx','my','mz'].map(num),margin=num('margin')
+ if(dims.every(v=>v>0&&v<=2000)&&margin>=0&&margin*2<Math.min(...dims.slice(0,2))){
+ try{localStorage.setItem('kan-printer',JSON.stringify({name:$('machine').value,dims,margin}))}catch{}
+ }
+}
+function choose(i){
+ if(mode!=='auto'||!scene)return
+ record();pick(i);boundary=false;update()
+}
 function layout(a){
- remember();ratios={};$('layout').value=a.join(' ');selected='';update()
+ remember();boundary=false;if(mode==='each')grid={};ratios={};$('layout').value=a.join(' ');selected='';update()
 }
 for(const [name,a] of [['통칸',[1]],['균등',[2,2]],['긴 칸',[1,3]],['혼합',[1,3,2]]]){
  let b=document.createElement('button');b.dataset.val=a.join(' ')
@@ -123,10 +201,13 @@ function make(){
  if(![w,d,h,t,b,g,u].every(x=>Number.isFinite(x)&&x>=0&&x<=2000)||Math.min(t,b)<0.4)throw '치수는 0~2000 mm, 벽과 바닥은 0.4 mm 이상으로 입력하세요.'
  const W=w-2*g,D=d-2*g,H=h-u,L=(W-(a.length+1)*t)/a.length,holes=[]
  if(Math.min(L,H-b)<1)throw '가로 또는 높이가 부족합니다. 열 수나 두께, 여유를 줄여 보세요.'
- const weights=typeof ratios==='undefined'?{}:ratios
+ return tray(W,D,H,t,b,a,typeof ratios==='undefined'?{}:ratios)
+}
+function tray(W,D,H,t,b,a,weights){
+ const L=(W-(a.length+1)*t)/a.length,holes=[]
  const dividers=[],widths=[],lengths=[]
  function parts(id,n,total){
- if(total<n)throw '칸이 너무 작습니다. 칸 수나 두께를 줄이세요.'
+ if(total<n-1e-7)throw '칸이 너무 작습니다. 칸 수나 두께를 줄이세요.'
  let r=weights[id]
  return Array.from({length:n},(_,i)=>1+(total-n)*(r?.length===n?r[i]:1/n))
  }
@@ -146,43 +227,181 @@ function make(){
  return {W,D,H,t,b,a,holes,L,widths,lengths,dividers}
 }
 
+const colors=[165,209,36,266,9,93,185,324]
+function label(i){return i<26?String.fromCharCode(i+65):label(Math.floor(i/26)-1)+label(i%26)}
+function dimensions(m){return [m.W,m.D,m.H].map(fmt).join(' × ')}
+function build(){
+ record()
+ const W=num('w')-2*num('gap'),D=num('d')-2*num('gap'),H=num('h')-num('topgap')
+ const t=num('wall'),b=num('base'),s=num('seam'),mx=num('mx')-2*num('margin'),my=num('my')-2*num('margin'),mz=num('mz')
+ if(Math.min(W,D)<2*t+1||H<b+1)throw '서랍 크기에 비해 벽이나 바닥이 두껍습니다. 치수와 여유를 확인하세요.'
+ if(Math.min(mx,my)<1)throw '베드 한쪽 여유를 줄이세요.'
+ $('spec').textContent='분할 기준 '+fmt(mx)+' × '+fmt(my)+' mm · 모듈 간격 '+fmt(s)+' mm'
+ const count=(v,limit)=>Math.max(1,Math.ceil((v+s)/(limit+s)-1e-10))
+ let nx=count(W,mx),ny=count(D,my)
+ const rx=count(W,my),ry=count(D,mx)
+ if(rx*ry<nx*ny){nx=rx;ny=ry}
+ if(mode==='auto'){nx=grid[0]||nx;ny=grid[1]||ny}
+ if(mode==='one'){nx=1;ny=1}
+ if(mode!=='each'&&nx*ny>100)throw '모듈은 최대 100개까지 표시됩니다. 출력 크기와 서랍 치수를 확인하세요.'
+ const parts=[],bounds=[],minimum=2*t+1
+ function split(total,n,key){
+ let rest=total-(n-1)*s-n*minimum
+ if(rest< -1e-7)throw '모듈이 너무 작습니다. 분할 수나 간격을 줄이세요.'
+ return Array.from({length:n},(_,i)=>minimum+Math.max(0,rest)*(grid[key]?.length===n?grid[key][i]:1/n))
+ }
+ function add(m,x,y,col,row){
+ const i=parts.length,normal=m.W<=mx+1e-7&&m.D<=my+1e-7,turned=m.W<=my+1e-7&&m.D<=mx+1e-7
+ const bad=H>mz+1e-7?'높이 초과':!normal&&!turned?'베드 초과':''
+ parts.push({...m,x,y,col,row,i,bad,rotate:!normal&&turned,name:label(i),hue:bad?5:colors[i%colors.length]})
+ }
+ let editor
+ if(mode==='each'){
+ const a=parseLayout($('layout').value)
+ nx=a.length;ny=Math.max(...a)
+ const widths=split(W,nx,'X'),lengths=[],holes=[]
+ let x=0
+ a.forEach((n,i)=>{
+ const arr=split(D,n,'Y'+i);lengths.push(arr)
+ if(i)bounds.push({key:'X',i,arr:widths,line:[x-s/2,0,x-s/2,D],name:i+'열 폭'})
+ let y=0
+ arr.forEach((size,j)=>{
+ if(j)bounds.push({key:'Y'+i,i:j,arr,line:[x,y-s/2,x+widths[i],y-s/2],name:(i+1)+'열 '+j+'칸 세로'})
+ const m=tray(widths[i],size,H,t,b,[1],{})
+ add(m,x,y,i,j);holes.push(...m.holes);y+=size+s
+ })
+ x+=widths[i]+s
+ })
+ parts.sort((a,b)=>a.row-b.row||a.col-b.col)
+ parts.forEach((m,i)=>Object.assign(m,{i,name:label(i),hue:m.bad?5:colors[i%colors.length]}))
+ if(index>=parts.length)index=0
+ editor={W,D,H,b,holes,a,widths:widths.map(v=>v-2*t),lengths:lengths.map(arr=>arr.map(v=>v-2*t)),dividers:bounds}
+ }else{
+ const widths=split(W,nx,'X'),lengths=split(D,ny,'Y')
+ if(index>=nx*ny)pick(0)
+ let y=0
+ lengths.forEach((l,j)=>{
+ if(j)bounds.push({key:'Y',i:j,arr:lengths,line:[0,y-s/2,W,y-s/2],name:j+'행 세로'})
+ let x=0
+ widths.forEach((w,i)=>{
+ if(!j&&i)bounds.push({key:'X',i,arr:widths,line:[x-s/2,0,x-s/2,D],name:i+'열 폭'})
+ const n=parts.length,p=plans[n]||{layout:'1',ratios:{}}
+ try{add(tray(w,l,H,t,b,parseLayout(p.layout),p.ratios),x,y,i,j)}
+ catch(e){throw label(n)+' 모듈 · '+e}
+ x+=w+s
+ })
+ y+=l+s
+ })
+ editor=parts[index]
+ }
+ bounds.forEach(d=>{d.id='grid'+d.key+':'+d.i;d.minimum=minimum})
+ if(mode==='auto'){
+ for(const d of bounds){
+ const x=d.key==='X'
+ const need=k=>Math.max(...parts.filter(m=>(x?m.col:m.row)===k).map(m=>t+(t+1)*(x?m.a.length:Math.max(...m.a))))
+ d.low=need(d.i-1);d.high=need(d.i)
+ }
+ }
+ if(parts.length===1)boundary=false
+ const bad=parts.filter(m=>m.bad)
+ return {W,D,H,nx,ny,parts,editor,bounds,bad,mx,my}
+}
+function parseLayout(value){
+ const a=value.trim().split(/[ ,，]+/).map(Number)
+ if(a.length>10||a.some(n=>!Number.isInteger(n)||n<1||n>10))throw '각 열에 1~10칸씩, 최대 10열까지 입력하세요.'
+ return a
+}
+function currentDividers(){
+ return (boundary||mode==='each')?scene.bounds:model.dividers
+}
+function gridMode(){return boundary||mode==='each'}
+function showParts(){
+ const {parts,nx,ny,bad}=scene
+ $('outer').textContent=dimensions(scene)
+ $('count').textContent=parts.length+'개 · '+parts.reduce((n,m)=>n+m.holes.length,0)+'칸'
+ $('n0').textContent=nx;$('n1').textContent=ny
+ for(const el of document.querySelectorAll('[data-axis]')){
+ const n=+el.dataset.axis?ny:nx
+ el.disabled=+el.dataset.inc<0?n<=1:(n+1)*(+el.dataset.axis?nx:ny)>100
+ }
+ const auto=mode==='auto',each=mode==='each'
+ $('spreadBox').hidden=parts.length===1
+ $('boundary').hidden=!auto
+ $('boundary').classList.toggle('active',boundary)
+ $('boundary').textContent=boundary?'칸 편집으로':'모듈 경계 조절'
+ $('spread').disabled=gridMode()&&boundary
+ $('partTitle').textContent='출력 모듈 '+parts.length+'개'
+ $('parts').innerHTML=parts.map(m=>`<button data-pick="${m.i}" class="${m.bad?'bad ':''}${index===m.i?'active':''}" aria-pressed="${index===m.i}"><i class="dot" style="--c:hsl(${m.hue} 42% 59%)"></i>${m.name}</button>`).join('')
+ const cur=parts[index]||parts[0]
+ $('partSize').textContent=cur.name+' · '+dimensions(cur)+' mm'+(cur.rotate?' ↻ 90°':'')
+ $('single').disabled=!!cur.bad
+ $('inside').textContent=auto?cur.name+' 모듈 칸 배치':each?'칸마다 한 개씩 출력':'칸 배치'
+ $('reason').textContent=auto?(parts.length>1?'경계마다 벽이 두 겹 생겨 긴 칸이 나뉩니다. 모듈을 선택해 안쪽 칸을 편집하세요.':'한 개로 들어갑니다. 분할 수를 늘리면 따로 꺼낼 수 있습니다.'):each?'각 칸을 독립된 통으로 만듭니다. 손잡이로 크기를 조절하세요.':'모든 칸을 하나의 정리함으로 출력합니다.'
+ const warning=bad.length?bad.slice(0,4).map(m=>m.name+' '+m.bad).join(', ')+(bad.length>4?' 외 '+(bad.length-4)+'개':'')+' · '+(bad[0].bad==='높이 초과'?'서랍 높이를 줄이세요.':'분할 수를 늘리거나 자동 맞춤을 사용하세요.'):''
+ $('notice').textContent=warning;$('msg').textContent=warning
+ $('save').disabled=!!bad.length;$('bundle').disabled=!!bad.length
+ $('saveText').textContent=parts.length===1?'STL 저장':'전체 ZIP'
+ $('files').innerHTML=parts.map(m=>`<div class="between ${m.bad?'bad':''}"><b><i class="dot" style="--c:hsl(${m.hue} 42% 59%)"></i>${m.name}</b><span>${dimensions(m)} ${m.bad||(m.rotate?'90° 회전':'')}</span><button data-stl="${m.i}" ${m.bad?'disabled':''}>STL 저장</button></div>`).join('')
+}
 function draw(){
  if(!model)return
- const {W,D,H,b,holes,dividers}=model
+ const spread=boundary?0:scene.parts.length===1?0:num('spread')*.006
+ const W=scene.W*(1+spread),D=scene.D*(1+spread),H=scene.H
  const width=view.clientWidth,height=view.clientHeight
  if(!width||!height)return
  const co=flat?1:Math.cos(angle),si=flat?0:Math.sin(angle),r=flat?1:Math.sin(tilt),z=flat?0:Math.cos(tilt)
- const k=scale=zoom*Math.min(width*.83/(W*Math.abs(co)+D*Math.abs(si)),height*.81/(r*(D*Math.abs(co)+W*Math.abs(si))+H*z))
+ const diag=Math.hypot(W,D)
+ const k=scale=zoom*(flat?Math.min(width*.89/W,height*.85/D):Math.min(width*.93/diag,height*.985/Math.hypot(diag,H)))
  const P=(x,y,h)=>[width/2+pan[0]+k*((x-W/2)*co+(y-D/2)*si),height/2+pan[1]+k*(r*((x-W/2)*si-(y-D/2)*co)-z*(h-H/2))]
  const rect=(x,y,X,Y,h)=>[P(x,y,h),P(X,y,h),P(X,Y,h),P(x,Y,h)]
- let out='<defs><filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#184d44" flood-opacity=".19"/></filter><linearGradient id="floor" x2=".2" y2="1"><stop stop-color="#7abeb2"/><stop offset="1" stop-color="#bae4da"/></linearGradient></defs>'
+ let out='<g style="filter:drop-shadow(0 7px 5px #1a493621)">'
  function poly(p,c,stroke='none'){out+='<polygon points="'+p.join(' ')+'" fill="'+c+'" stroke="'+stroke+'" stroke-width=".65" stroke-linejoin="round"/>'}
- function sides(top,bot,inside){
+ function sides(top,bot,inside,hue){
  for(let j=0;j<4;j++){
  let light=[co,si,-co,-si][j]*(inside?-1:1)
  if(light<=0)continue
  let n=(j+1)%4
- let c=inside?['#367e78','#49988b','#529e90','#327970'][j]:['#54a999','#338379','#62af9f','#478f83'][j]
+ let c='hsl('+hue+' 36% '+(inside?[36,45,47,37]:[50,37,53,43])[j]+'%)'
  poly([top[j],top[n],bot[n],bot[j]],c,c)
  }}
- const roof=rect(0,0,W,D,H),bottom=rect(0,0,W,D,0)
- out+='<g filter="url(#shadow)">';poly(bottom,'#388e80');sides(roof,bottom,false);poly(roof,'#e2fff5','#7ab8ae')
+ const sorted=[...scene.parts].sort((a,b)=>si*(a.col-b.col)-co*(a.row-b.row))
+ function offset(m){return [m.x+spread*(m.x+m.W/2),m.y+spread*(m.y+m.D/2)]}
+ for(const m of sorted){
+ const [x0,y0]=offset(m),{b,holes,hue}=m
+ const roof=rect(x0,y0,x0+m.W,y0+m.D,H),bottom=rect(x0,y0,x0+m.W,y0+m.D,0)
+ const activePart=mode!=='one'&&index===m.i
+ out+='<g data-part="'+m.i+'"><title>'+m.name+' · '+dimensions(m)+' mm</title>'
+ function shade(l){return 'hsl('+hue+' 39% '+l+'%)'}
+ poly(bottom,shade(42));sides(roof,bottom,false,hue);poly(roof,shade(94),shade(57))
  holes.forEach(([x,y,X,Y],i)=>{
+ x+=x0;X+=x0;y+=y0;Y+=y0
  let top=rect(x,y,X,Y,H),bot=rect(x,y,X,Y,b)
- out+='<clipPath id="c'+i+'"><polygon points="'+top.join(' ')+'"/></clipPath><g clip-path="url(#c'+i+')">'
- poly(top,'url(#floor)');sides(top,bot,true)
- out+='</g>';poly(top,'none','#4c9b8c')
- if(flat&&k*(X-x)>49&&k*(Y-y)>27){
+ let id='cell'+m.i+'-'+i
+ out+='<clipPath id="'+id+'"><polygon points="'+top.join(' ')+'"/></clipPath><g clip-path="url(#'+id+')">'
+ poly(top,shade(78));sides(top,bot,true,hue);out+='</g>';poly(top,'none',shade(55))
+ if(flat&&k*(X-x)>60&&k*(Y-y)>32){
  let [cx,cy]=P((X+x)/2,(Y+y)/2,b)
  const A=fmt(X-x),B=fmt(Y-y),full=A+' × '+B
- let lines=k*(X-x)>full.length*7+32?[full]:k*(Y-y)>42?[A,'× '+B]:[]
+ let lines=k*(X-x)>full.length*7+30?[full]:k*(Y-y)>45?[A,'× '+B]:[]
  lines.forEach((line,n)=>{out+='<text x="'+cx+'" y="'+(cy+4+(n-(lines.length-1)/2)*13)+'" text-anchor="middle" fill="#16473e" font-size="'+(k*(X-x)<82?10:12)+'" font-weight="600">'+line+'</text>'})
  }
  })
+ if(activePart||m.bad||mode==='each'&&m.i===index)out+='<polygon points="'+roof.join(' ')+'" fill="none" stroke="'+(m.bad?'#bd3821':'#095d55')+'" stroke-linejoin="round" stroke-width="2.5"/>'
+ if(scene.parts.length>1&&Math.min(m.W,m.D)*k>26){
+ const [cx,cy]=P(x0+m.W*.14,y0+m.D*.86,H)
+ out+='<g transform="translate('+cx+' '+cy+')"><circle r="11" fill="'+(m.bad?'#b6341c':activePart?'#104944':'white')+'" stroke="'+shade(45)+'"/><text text-anchor="middle" y="4" font-size="12" font-weight="bold" fill="'+(activePart||m.bad?'white':'#173b3a')+'">'+m.name+'</text></g>'
+ }
  out+='</g>'
- handles=dividers.map(d=>{
- const [x,y,X,Y]=d.line,p=P(x,y,H),q=P(X,Y,H),axis=d.key==='x'?[co,r*si]:[si,-r*co]
- return {...d,p,q,axis,c:P((x+X)/2,(y+Y)/2,H)}
+ }
+ out+='</g>'
+ const [ox,oy]=gridMode()?[0,0]:offset(model)
+ handles=currentDividers().map(d=>{
+ let [x,y,X,Y]=d.line
+ if(mode==='each'){x*=1+spread;X*=1+spread;y*=1+spread;Y*=1+spread}
+ else{x+=ox;X+=ox;y+=oy;Y+=oy}
+ const p=P(x,y,H),q=P(X,Y,H),axis=['x','X'].includes(d.key)?[co,r*si]:[si,-r*co]
+ const f=boundary?(d.key==="X"?0.28:0.72):0.5
+ return {...d,p,q,axis,c:P(x+(X-x)*f,y+(Y-y)*f,H)}
  })
  for(let d of handles){
  out+='<line data-id="'+d.id+'" x1="'+d.p[0]+'" y1="'+d.p[1]+'" x2="'+d.q[0]+'" y2="'+d.q[1]+'" stroke="'+(d.id===selected?'#ff853e':'transparent')+'" stroke-width="'+(d.id===selected?4:10)+'"/>'
@@ -196,9 +415,19 @@ function draw(){
  if(flat)out+='<text x="'+(width/2)+'" y="'+(height-5)+'" text-anchor="middle" fill="#507069" font-size="12">앞쪽</text>'
  view.innerHTML=out
 }
-function active(){return model?.dividers.find(d=>d.id===selected)}
+function active(){return model&&currentDividers().find(d=>d.id===selected)}
 function update(){
+ priorMachine=$('machine').value
  $('problem').textContent=''
+ for(const el of $('modes').children)el.classList.toggle('active',el.dataset.mode===mode)
+ $('splitControls').hidden=mode!=='auto'
+ $('spreadBox').hidden=true
+ for(let id of ['single','list','save'])$(id).disabled=true
+ for(let id of ['parts','partSize','notice','reason','n0','n1'])$(id).textContent=''
+ $('partTitle').textContent='출력 모듈'
+ scene=null
+ $('spec').textContent='분할 기준과 모듈 간격'
+
  for(const el of fields){
  const invalid=el.type==='number'&&(!Number.isFinite(el.valueAsNumber)||el.valueAsNumber<Number(el.min)||el.valueAsNumber>2000)
  el.setAttribute('aria-invalid',String(invalid))
@@ -209,11 +438,11 @@ function update(){
  $('edit').hidden=true
  try{
  if($('problem').textContent)throw '입력한 치수를 확인해 주세요.'
- model=make()
+ storePrinter();scene=build();model=scene.editor
+ $('list').disabled=false
  let {W,D,H,b,a,widths,lengths}=model
  $('allow').textContent='한쪽에 '+$('gap').value+' mm씩, 위에 '+$('topgap').value+' mm 여유를 둡니다.'
- $('count').textContent=a.length+'열 · '+a.reduce((x,y)=>x+y)+'칸'
- $('outer').textContent=[W,D,H].map(fmt).join(' × ')
+ showParts()
  $('cols').textContent=a.length+'열'
  $('less').disabled=a.length===1;$('more').disabled=a.length===10
  $('rows').innerHTML=a.map((n,i)=>`<div class="between"><div class="row"><span class="mini" aria-hidden="true" style="grid-template-rows:${[...lengths[i]].reverse().map(x=>x+'fr').join(' ')}">${'<i></i>'.repeat(n)}</span><b>${i+1}열</b><small>폭 ${fmt(widths[i])} mm</small></div><div class="step"><button aria-label="${i+1}열 칸 빼기" data-i="${i}" data-step="-1" ${n===1?'disabled':''}>−</button><b>${n}칸</b><button aria-label="${i+1}열 칸 추가" data-i="${i}" data-step="1" ${n===10?'disabled':''}>+</button></div></div>`).join('')
@@ -224,13 +453,13 @@ function update(){
  const d=active()
  if(d){
  $('edit').hidden=false;$('which').textContent=d.name
- $('shift').min=1;$('shift').max=d.arr[d.i-1]+d.arr[d.i]-1;$('shift').value=d.arr[d.i-1]
+ $('shift').min=d.low||d.minimum||1;$('shift').max=d.arr[d.i-1]+d.arr[d.i]-(d.high||d.minimum||1);$('shift').value=d.arr[d.i-1]
  $('value').textContent=fmt(d.arr[d.i-1])+' mm'
  }
  draw()
- $('save').disabled=false
+
  }catch(err){$('msg').textContent=String(err);if(!$('problem').textContent)$('problem').textContent=String(err)}
- $('hint').textContent=(handles.length&&model?'손잡이로 칸 조절   ·   ':'')+(flat?'드래그로 이동':'드래그로 회전')+'   ·   휠로 확대'
+ $('hint').textContent=(boundary?'손잡이로 모듈 크기 조절 · ':flat?'드래그 이동 · ':'드래그 회전 · ')+(matchMedia('(pointer:coarse)').matches?'두 손가락으로 이동·확대':'우클릭 이동 · 휠 확대')
  for(let el of $('patterns').children)el.setAttribute('aria-pressed',String(el.classList.toggle('active',el.dataset.val===model?.a.join(' ')&&!Object.keys(ratios).length)))
 }
 function stl({W,D,H,b,holes}){
@@ -262,25 +491,66 @@ function stl({W,D,H,b,holes}){
  }
  lines.push('endsolid tray');return lines.join('\n')
 }
-$('save').onclick=()=>{
- if(!model)return
- let link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([stl(model)],{type:'model/stl'}))
- link.download='tray-'+[model.W,model.D,model.H].map(fmt).join('x')+'mm-'+model.a.join('-')+'.stl'
- link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+$('save').onclick=()=>scene?.parts.length===1?savePart(0):saveAll()
+function download(data,name,type){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([data],{type}))
+ link.download=name;link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function printable(m){
+ if(!m.rotate)return m
+ return {...m,W:m.D,D:m.W,holes:m.holes.map(([x,y,X,Y])=>[m.D-Y,x,m.D-y,X])}
+}
+function filename(m){return '서랍쏙-'+m.name+'-'+dimensions(m).replaceAll(' × ','x')+'mm'+(m.rotate?'-rot90':'')+'.stl'}
+function savePart(i){
+ const m=scene?.parts[i]
+ if(m&&!m.bad)download(stl(printable(m)),filename(m),'model/stl')
+}
+// ZIP store format, little endian. STL files remain independent.
+function archive(entries){
+ const enc=new TextEncoder(),files=[],directory=[]
+ let pos=0,dirSize=0
+ const table=Array.from({length:256},(_,n)=>{
+ for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0)
+ return n
+ })
+ function header(values){
+ let bytes=[]
+ for(const [size,value] of values)for(let j=0;j<size;j++)bytes.push(value>>>(8*j)&255)
+ return new Uint8Array(bytes)
+ }
+ for(const [path,data] of entries){
+ const name=enc.encode(path),buf=enc.encode(data)
+ let crc=-1;for(const byte of buf)crc=(crc>>>8)^table[(crc^byte)&255]
+ const info=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,~crc],[4,buf.length],[4,buf.length],[2,name.length],[2,0]]
+ const local=header([[4,0x04034b50],...info])
+ const dir=header([[4,0x02014b50],[2,20],...info,[2,0],[2,0],[2,0],[4,0],[4,pos]])
+ files.push(local,name,buf);directory.push(dir,name)
+ pos+=local.length+name.length+buf.length;dirSize+=dir.length+name.length
+ }
+ return new Blob([...files,...directory,header([[4,0x06054b50],[2,0],[2,0],[2,entries.length],[2,entries.length],[4,dirSize],[4,pos],[2,0]])])
+}
+function saveAll(){
+ if(!scene||scene.bad.length)return
+ let entries=scene.parts.map(m=>[filename(m),stl(printable(m))])
+ entries.push(['layout.csv','module,left_mm,front_mm,width_mm,depth_mm,height_mm,print_rotation_deg\r\n'+scene.parts.map(m=>[m.name,fmt(m.x),fmt(m.y),fmt(m.W),fmt(m.D),fmt(m.H),m.rotate?90:0].join(',')).join('\r\n')])
+ download(archive(entries),'서랍쏙-'+scene.parts.length+'-parts.zip','application/zip')
 }
 function resizePart(v){
  const d=active();if(!d)return
  const a=[...d.arr],i=d.i,total=a[i-1]+a[i]
- a[i-1]=Math.min(total-1,Math.max(1,v));a[i]=total-a[i-1]
- const sum=a.reduce((x,y)=>x+y-1,0)
+ const min=d.minimum||1
+ a[i-1]=Math.min(total-(d.high||min),Math.max(d.low||min,v));a[i]=total-a[i-1]
+ const sum=a.reduce((x,y)=>x+y-min,0)
  if(sum<=1e-7)return
- ratios[d.key]=a.map(n=>Math.max(0,n-1)/sum);update()
+ const group=d.minimum?grid:ratios
+ group[d.key]=a.map(n=>Math.max(0,n-min)/sum);update()
 }
 $('rows').onclick=e=>{
  const el=e.target.closest('[data-step]');if(!el||!model)return
  let a=[...model.a],i=+el.dataset.i;a[i]+=+el.dataset.step
- remember();delete ratios['y'+i];$('layout').value=a.join(' ');selected='';update()
+ remember();if(mode==='each')delete grid['Y'+i];delete ratios['y'+i];$('layout').value=a.join(' ');selected='';update()
 }
 $('less').onclick=()=>model&&layout(model.a.slice(0,-1))
 $('more').onclick=()=>model&&layout([...model.a,1])
@@ -296,37 +566,130 @@ $('home').onclick=reset
 for(let id of ['plan','iso'])$(id).onclick=()=>{
  flat=id==='plan';$('plan').classList.toggle('active',flat);$('iso').classList.toggle('active',!flat);reset();update()
 }
-function magnify(f){let old=zoom;zoom=Math.min(6,Math.max(.55,zoom*f));pan=pan.map(x=>x*zoom/old);draw()}
+function magnify(f,x=0,y=0){
+ const old=zoom
+ zoom=Math.min(7,Math.max(.45,zoom*f))
+ pan=pan.map((v,i)=>{const c=i?y:x;return c+(v-c)*zoom/old})
+ draw()
+}
 $('minus').onclick=()=>magnify(1/1.2);$('plus').onclick=()=>magnify(1.2)
-view.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0012))},{passive:false})
+view.addEventListener('wheel',e=>{
+ e.preventDefault()
+ const rect=view.getBoundingClientRect()
+ magnify(Math.exp(-Math.max(-250,Math.min(250,e.deltaY*(e.deltaMode?16:1)))*.0016),e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2)
+},{passive:false})
+view.oncontextmenu=e=>e.preventDefault()
+view.ondblclick=e=>{if(!e.target.closest('[data-id]'))reset()}
+const pointers=new Map()
+let pinch=null
+function pair(){
+ const [a,b]=[...pointers.values()],box=view.getBoundingClientRect()
+ return {x:(a.x+b.x-box.width)/2-box.left,y:(a.y+b.y-box.height)/2-box.top,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
 view.onpointerdown=e=>{
- if(drag||!model)return
- const id=e.target.closest('[data-id]')?.dataset.id
+ if(!model)return
  view.setPointerCapture(e.pointerId)
- const d=handles.find(h=>h.id===id)
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle,tilt,pan,d,k:scale,start:d?.arr[d.i-1],move:flat||e.shiftKey||e.button===1}
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(pointers.size>=2){pinch=pair();drag=null;return}
+ const move=e.shiftKey||e.button===1||e.button===2
+ const id=e.target.closest('[data-id]')?.dataset.id
+ const part=e.target.closest('[data-part]')?.dataset.part
+ const d=move?null:handles.find(h=>h.id===id)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle,tilt,pan,d,part,moveOnly:move,k:scale*(mode==='each'?1+num('spread')*.006:1),start:d?.arr[d.i-1],move:flat||move}
  if(d){selected=d.id;update()}
 }
 view.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(pointers.size===2&&pinch){
+ const p=pair()
+ pan=[pan[0]+p.x-pinch.x,pan[1]+p.y-pinch.y]
+ magnify(p.d/pinch.d,p.x,p.y);pinch=p;return
+ }
  if(!drag||e.pointerId!==drag.id)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
- if(!drag.moved&&Math.hypot(dx,dy)<2)return
+ if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?5:3))return
  if(drag.d){
  if(!drag.moved)remember()
  const [u,v]=drag.d.axis
  resizePart(Math.round((drag.start+(dx*u+dy*v)/(drag.k*(u*u+v*v)))*10)/10)
  }else if(drag.move){pan=[drag.pan[0]+dx,drag.pan[1]+dy];draw()}
- else{angle=drag.angle+dx*.009;tilt=Math.max(.19,Math.min(1.55,drag.tilt-dy*.008));draw()}
+ else{
+ const speed=Math.PI/Math.max(360,Math.min(view.clientWidth,view.clientHeight)*1.23)
+ angle=drag.angle-dx*speed;tilt=Math.max(.12,Math.min(Math.PI/2,drag.tilt+dy*speed));draw()
+ }
  drag.moved=true
 }
-view.onlostpointercapture=e=>{if(drag?.id===e.pointerId){if(!drag.d&&!drag.moved){selected='';update()}drag=null}}
+function finish(e){
+ pointers.delete(e.pointerId);pinch=pointers.size===2?pair():null
+ if(drag?.id!==e.pointerId)return
+ const old=drag;drag=null
+ if(e.type==='pointerup'&&!old.d&&!old.moved&&!old.moveOnly){
+ selected=''
+ if(old.part!==undefined&&mode==='auto')choose(+old.part)
+ else{if(old.part!==undefined&&mode==='each')index=+old.part;update()}
+ }
+}
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=finish
+let modeCache={}
+$('modes').onclick=e=>{
+ const next=e.target.dataset.mode
+ if(!next||next===mode)return
+ remember();record();modeCache[mode]={plans,grid,index}
+ mode=next;boundary=false
+ let saved=modeCache[mode]
+ plans=saved?.plans||{0:{layout:mode==='each'?'2 2':'1',ratios:{}}}
+ grid=saved?.grid||{};pick(saved?.index||0);update()
+}
+$('parts').onclick=e=>{
+ const el=e.target.closest('[data-pick]');if(!el||!scene)return
+ if(mode==='each'){index=+el.dataset.pick;update()}else choose(+el.dataset.pick)
+}
+$('splitControls').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return
+ remember()
+ if(el.id==='equalGrid')grid={}
+ else if(scene){
+ const axis=+el.dataset.axis
+ grid[axis]=(axis?scene.ny:scene.nx)+Number(el.dataset.inc)
+ delete grid[axis?'Y':'X']
+ }
+ selected='';update()
+}
+$('boundary').onclick=()=>{boundary=!boundary;selected='';update()}
+$('spread').oninput=()=>{selected='';update()}
+$('single').onclick=()=>savePart(index)
+$('list').onclick=()=>$('printList').showModal()
+$('dismiss').onclick=()=>$('printList').close()
+$('files').onclick=e=>{if(e.target.dataset.stl!==undefined)savePart(+e.target.dataset.stl)}
+$('bundle').onclick=()=>saveAll()
+$('machine').onchange=()=>{
+ const next=$('machine').value;$('machine').value=priorMachine;remember()
+ applyPrinter(next,['mx','my','mz'].map(num))
+ 
+ grid={};selected='';update()
+ if(next==='custom'){$('mx').focus();$('mx').select()}
+}
 let before
 for(let el of fields){
+ if(el.id==='machine')continue
  el.onfocus=()=>before=state()
  el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})
- el.oninput=()=>{if(before){remember(before);before=null}if(el.id==='layout'){ratios={};selected=''}update()}
+ el.oninput=()=>{
+ if(before){remember(before);before=null}
+ if(['mx','my','mz'].includes(el.id))$('machine').value='custom'
+ if(['mx','my','margin'].includes(el.id)&&mode==='auto'){grid={};selected=''}
+ if(el.id==='layout'){ratios={};if(mode==='each')grid={};selected=''}
+ update()
+ }
 }
+defaults.forEach((layout,i)=>plans[i]={layout,ratios:{}})
+pick(0)
 new ResizeObserver(draw).observe(view)
 update()
 </script></html>
+
+
+
+
 
